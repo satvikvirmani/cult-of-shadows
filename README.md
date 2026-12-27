@@ -24,3 +24,7 @@ Deploy to Vercel and connect an Upstash Redis database (Storage → Connect Data
 - `lib/store.js` — Redis storage with compare-and-set updates
 - `app/api/*` — create, join, state (polling) and action endpoints
 - `app/board`, `app/play` — board and phone screens
+
+## Also in this repo
+
+- [`undercover/`](undercover/README.md): Undercover, a separate pass-the-phone word game, deployed as its own Vercel project.
