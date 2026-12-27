@@ -29,6 +29,8 @@ function load() {
     // Never reopen on a screen that shows someone's word.
     if (merged.screen === "word") merged.screen = "pass";
     if (merged.screen === "peek") merged.screen = "describe";
+    // Only the first player can have looked, so a refresh here means "deal again", not "same roles again".
+    if (merged.screen === "pass" && merged.seat === 0) { merged.game = null; merged.screen = "setup"; }
     return merged;
   } catch {
     return fresh();
@@ -125,7 +127,7 @@ const screens = {
       <p class="lead">Pass the phone to</p>
       <h1 tabindex="-1" class="big ${wordSize(s.game.players[s.seat].name)}">${nameOf(s.seat)}</h1>
       <p>Everyone else, look away.</p>`,
-      btn("show", "Show my word", "main"));
+      btn("show", "Show my word", "main") + btn("quit", "Start over with a new deal", "text"));
   },
 
   word: () => card("yellow", secret(s.seat),

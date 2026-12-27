@@ -72,3 +72,16 @@ test("pairs do not repeat until the chosen packs run out", () => {
   assert.equal(got.size, 3);
   assert.deepEqual(G.drawPair(packs, used).used.length, 2);
 });
+
+test("every seat is equally likely to be Mr. White or Undercover", () => {
+  const n = 5, runs = 20000;
+  const white = Array(n).fill(0), under = Array(n).fill(0);
+  for (let k = 0; k < runs; k++) {
+    G.deal(names(n), { undercover: 1, white: 1 }, pick).players.forEach((p, i) => {
+      if (p.role === "white") white[i]++;
+      if (p.role === "undercover") under[i]++;
+    });
+  }
+  // Expected 4000 each; 300 is more than 5 standard deviations.
+  for (const c of [...white, ...under]) assert.ok(Math.abs(c - runs / n) < 300, `${white} / ${under}`);
+});
