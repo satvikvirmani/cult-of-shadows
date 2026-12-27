@@ -256,7 +256,7 @@ function RoleTab({ me, playerCount }) {
               ))}
             </div>
           ) : isLeader ? (
-            <p className="small">In a {playerCount}-player game, the Leader doesn't know who the Cultists are.</p>
+            <p className="small">You don't know who your fellow Cultists are, but they know you.</p>
           ) : null}
         </div>
       </HoldToReveal>
