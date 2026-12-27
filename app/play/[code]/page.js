@@ -145,10 +145,11 @@ function PlayerScreen({ code, auth, onLoggedOut }) {
         <span className="phone-room">{code}</span>
       </header>
       {inGame && (
-        <nav className="tabs">
+        <nav className="tabs five">
           <button className={tab === "game" ? "active" : ""} onClick={() => setTab("game")}>
             Game{needsAction && <span className="dot" />}
           </button>
+          <button className={tab === "common" ? "active" : ""} onClick={() => setTab("common")}>Common</button>
           <button className={tab === "party" ? "active" : ""} onClick={() => setTab("party")}>Party</button>
           <button className={tab === "role" ? "active" : ""} onClick={() => setTab("role")}>Role</button>
           <button className={tab === "rules" ? "active" : ""} onClick={() => setTab("rules")}>Rules</button>
@@ -166,6 +167,7 @@ function PlayerScreen({ code, auth, onLoggedOut }) {
           <button className="btn ghost tiny" onClick={() => confirm("Leave this room on this phone?") && onLoggedOut()}>Leave</button>
         </div>
       )}
+      {inGame && tab === "common" && <CommonTab state={state} />}
       {inGame && tab === "party" && <PartyTab me={me} />}
       {inGame && tab === "role" && <RoleTab me={me} playerCount={state.game.playerCount} />}
       {inGame && tab === "rules" && <div className="panel"><RulesSummary /></div>}
@@ -179,6 +181,7 @@ function actionNeeded(state) {
   const me = state.me;
   if (!g || !me?.alive) return false;
   switch (state.phase) {
+    case "nomination": return me.id === g.presidentId;
     case "election": return me.vote === null;
     case "legislativePresident": return me.id === g.presidentId;
     case "legislativeChancellor": return me.id === g.chancellorId;
@@ -297,7 +300,22 @@ function GameTab({ state, act, busy }) {
       break;
     case "nomination":
       body = isPres ? (
-        <><h2>You are the Presidential Candidate</h2><p>Choose your Chancellor on the <b>board</b>.</p></>
+        <>
+          <h2>Choose your Chancellor</h2>
+          <p>You are the Presidential Candidate. Everyone will see your choice and vote on it.</p>
+          <div className="nominee-grid">
+            {others.map((p) => {
+              const ok = g.eligible.includes(p.id);
+              return (
+                <button key={p.id} className={`btn nominee ${sel === p.id ? "selected" : ""}`} disabled={!ok || busy} onClick={() => setSel(p.id)}>
+                  {p.name}
+                  {!ok && <small>term-limited</small>}
+                </button>
+              );
+            })}
+          </div>
+          <button className="btn primary big" disabled={!sel || busy} onClick={() => act({ type: "nominate", playerId: sel })}>Nominate {sel ? name(sel) : ""}</button>
+        </>
       ) : (
         <><h2>Nomination</h2><p><b>{name(g.presidentId)}</b> is choosing a Chancellor.</p></>
       );
@@ -316,6 +334,9 @@ function GameTab({ state, act, busy }) {
             <p className="big-number">You voted {me.vote ? "YES" : "NO"}</p>
           )}
           <p className="muted small">{g.voted.length} of {state.players.filter((p) => p.alive).length} have voted. Votes are revealed together.</p>
+          {isPres && g.voted.length === 0 && (
+            <button className="btn ghost big" disabled={busy} onClick={() => act({ type: "cancelNomination" })}>Change nominee</button>
+          )}
         </>
       );
       break;
@@ -472,4 +493,104 @@ function TargetPicker({ players, sel, setSel }) {
       ))}
     </div>
   );
+}
+
+const POWER_NAMES = { peek: "Policy Peek", investigate: "Investigate Loyalty", special: "Special Election", execute: "Execution" };
+
+function CommonTab({ state }) {
+  const g = state.game;
+  const name = (id) => state.players.find((p) => p.id === id)?.name ?? "—";
+  const aliveCount = state.players.filter((p) => p.alive).length;
+  const history = [...(g.history || [])].reverse();
+  const total = (g.history || []).length;
+
+  return (
+    <div className="panel">
+      <h2 className="section-title">Government</h2>
+      <div className="gov-row">
+        <div><span className="eyebrow">President</span><b>{name(g.presidentId)}</b></div>
+        <div>
+          <span className="eyebrow">{g.chancellorId ? "Chancellor" : g.nomineeId ? "Nominee" : "Chancellor"}</span>
+          <b className={g.chancellorId || g.nomineeId ? "" : "muted"}>{g.chancellorId ? name(g.chancellorId) : g.nomineeId ? name(g.nomineeId) : "Not chosen"}</b>
+        </div>
+      </div>
+
+      <h2 className="section-title">Enacted policies</h2>
+      <div className="mini-track c-council">
+        <span className="lbl">Council</span>
+        {Array.from({ length: 5 }).map((_, i) => <i key={i} className={i < g.council ? "on" : ""} />)}
+      </div>
+      <div className="mini-track c-cult">
+        <span className="lbl">Cult</span>
+        {Array.from({ length: 6 }).map((_, i) => <i key={i} className={i < g.cult ? "on" : ""} title={g.powerTrack[i] ? POWER_NAMES[g.powerTrack[i]] : ""} />)}
+      </div>
+      <div className="common-meta">
+        <span>Failed elections {g.tracker}/3</span>
+        <span>Draw pile {g.deckCount}</span>
+        <span>Discard {g.discardCount}</span>
+        {g.vetoUnlocked && <span className="c-cult">Veto unlocked</span>}
+      </div>
+
+      <h2 className="section-title">Players</h2>
+      <ul className="people">
+        {state.players.map((p) => {
+          const tags = [];
+          if (p.id === g.presidentId) tags.push(["President", "gold"]);
+          if (p.id === g.chancellorId) tags.push(["Chancellor", "gold"]);
+          if (p.alive && g.lastElected && (p.id === g.lastElected.chancellorId || (p.id === g.lastElected.presidentId && aliveCount > 5))) tags.push(["Term-limited", ""]);
+          if (g.investigated.includes(p.id)) tags.push(["Investigated", ""]);
+          if (p.alive && g.notLeader?.includes(p.id)) tags.push(["Not the Leader", ""]);
+          if (!p.alive) tags.push(["Executed", "dead"]);
+          return (
+            <li key={p.id} className={p.alive ? "" : "dead"}>
+              <Avatar name={p.name} size={28} />
+              <span className="who">{p.name}{p.id === state.me.id ? <span className="muted"> (you)</span> : ""}</span>
+              <span className="tags">{tags.map(([t, c]) => <span key={t} className={`tag ${c}`}>{t}</span>)}</span>
+            </li>
+          );
+        })}
+      </ul>
+
+      <h2 className="section-title">History</h2>
+      {history.length === 0 && <p className="muted">No elections yet.</p>}
+      <ol className="history">
+        {history.map((h, i) => (
+          <li key={total - i}>
+            {h.kind === "chaos" ? (
+              <div className="head">
+                <span>Chaos: three failed governments. The top policy was enacted: <b className={h.policy === "council" ? "c-council" : "c-cult"}>{h.policy === "council" ? "Council" : "Cult"}</b></span>
+                <span className="num">#{total - i}</span>
+              </div>
+            ) : (
+              <>
+                <div className="head">
+                  <span><b>{name(h.presidentId)}</b> nominated <b>{name(h.nomineeId)}</b></span>
+                  <span className="num">#{total - i}</span>
+                </div>
+                <div className="votes">
+                  {h.votes.map((v) => <span key={v.id} className={`vote-pill ${v.yes ? "yes" : "no"}`}>{name(v.id)} {v.yes ? "Yes" : "No"}</span>)}
+                </div>
+                <div className="outcome">
+                  {h.votes.filter((v) => v.yes).length} Yes · {h.votes.filter((v) => !v.yes).length} No ·{" "}
+                  <Outcome h={h} />
+                  {h.power && (
+                    <> · {POWER_NAMES[h.power.type]}{h.power.targetId ? <> on <b>{name(h.power.targetId)}</b></> : ""}</>
+                  )}
+                </div>
+              </>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function Outcome({ h }) {
+  if (h.outcome === "failed") return <>Election failed</>;
+  if (h.outcome === "vetoed") return <>Agenda vetoed</>;
+  if (h.outcome === "leaderElected") return <span className="c-cult">Cult Leader elected</span>;
+  if (h.outcome === "council") return <>Enacted <span className="c-council">Council</span></>;
+  if (h.outcome === "cult") return <>Enacted <span className="c-cult">Cult</span></>;
+  return <>Legislative session in progress</>;
 }

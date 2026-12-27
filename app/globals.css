@@ -310,3 +310,44 @@ a { color: var(--brass); text-decoration-thickness: 1px; text-underline-offset: 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Nomination (board, read-only) */
+.eligible-list { display: flex; flex-wrap: wrap; gap: var(--s-2); justify-content: center; margin-top: var(--s-2); }
+.eligible { border: 1px solid var(--line-strong); border-radius: var(--r-pill); padding: 6px 12px; font-weight: 600; color: var(--ink); }
+.eligible.off { color: var(--muted); border-style: dashed; }
+.eligible small { font-weight: 600; }
+
+/* Common tab */
+.tabs.five { grid-template-columns: repeat(5, 1fr); }
+.tabs.five button { font-size: 0.82rem; padding: 10px 2px; }
+.section-title { margin: var(--s-5) 0 var(--s-2); }
+.section-title:first-child { margin-top: 0; }
+.gov-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+.gov-row > div { border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--s-2) var(--s-3); background: var(--bg-2); display: grid; gap: 2px; }
+.gov-row b { font-family: var(--font-display-stack); font-size: 1.15rem; font-weight: 600; }
+.mini-track { display: flex; gap: 4px; align-items: center; margin: 6px 0; }
+.mini-track .lbl { width: 64px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.mini-track i { flex: 1; height: 22px; border-radius: 5px; border: 1px dashed currentColor; opacity: 0.6; }
+.mini-track i.on { border-style: solid; opacity: 1; background: currentColor; }
+.common-meta { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-2); }
+.common-meta span { font-size: 0.8rem; font-weight: 600; color: var(--ink-2); border: 1px solid var(--line); border-radius: var(--r-pill); padding: 3px 10px; }
+.people { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.people li { display: flex; gap: var(--s-2); align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.people li:last-child { border-bottom: 0; }
+.people .who { font-weight: 600; }
+.people .tags { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.tag { font-size: 0.66rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; border-radius: var(--r-pill); padding: 2px 8px; border: 1px solid var(--line-strong); color: var(--ink-2); }
+.tag.gold { border-color: var(--brass); color: var(--brass); }
+.tag.dead { border-color: var(--cult); color: var(--cult); }
+.people li.dead .who { text-decoration: line-through; color: var(--muted); }
+.history { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-2); }
+.history > li { border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--s-3); background: var(--bg-2); display: grid; gap: var(--s-2); }
+.history .head { display: flex; justify-content: space-between; gap: var(--s-2); align-items: baseline; }
+.history .head b { color: var(--ink); }
+.history .num { font-family: var(--font-mono-stack); font-size: 0.75rem; color: var(--muted); }
+.votes { display: flex; flex-wrap: wrap; gap: 4px; }
+.vote-pill { font-size: 0.75rem; font-weight: 700; border-radius: var(--r-sm); padding: 2px 8px; }
+.vote-pill.yes { background: rgba(47, 181, 166, 0.18); color: var(--council); }
+.vote-pill.no { background: rgba(229, 83, 61, 0.18); color: var(--cult); }
+.outcome { font-size: 0.85rem; font-weight: 600; color: var(--ink-2); }
+.outcome .c-council, .outcome .c-cult { font-weight: 800; }

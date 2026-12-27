@@ -320,17 +320,15 @@ function PhasePanel({ state, act, busy, name }) {
     case "nomination":
       return (
         <div className="phase">
-          <h3>{name(g.presidentId)}, choose your Chancellor</h3>
-          <div className="nominee-grid">
-            {state.players.filter((p) => p.alive && p.id !== g.presidentId).map((p) => {
-              const ok = g.eligible.includes(p.id);
-              return (
-                <button key={p.id} className="btn nominee" disabled={!ok || busy} onClick={() => act({ type: "nominate", playerId: p.id })}>
-                  {p.name}
-                  {!ok && <small>term-limited</small>}
-                </button>
-              );
-            })}
+          <h3>Nomination</h3>
+          <p>President <b>{name(g.presidentId)}</b> is choosing a Chancellor on their phone…</p>
+          <p className="eyebrow" style={{ marginTop: 16 }}>Eligible</p>
+          <div className="eligible-list">
+            {state.players.filter((p) => p.alive && p.id !== g.presidentId).map((p) => (
+              <span key={p.id} className={`eligible ${g.eligible.includes(p.id) ? "" : "off"}`}>
+                {p.name}{!g.eligible.includes(p.id) && <small> · term-limited</small>}
+              </span>
+            ))}
           </div>
         </div>
       );
@@ -342,9 +340,6 @@ function PhasePanel({ state, act, busy, name }) {
           <p>President <b>{name(g.presidentId)}</b> + Chancellor <b>{name(g.nomineeId)}</b></p>
           <p className="big-number">{g.voted.length}<small> / {alive} voted</small></p>
           <div className="progress"><span style={{ width: `${(g.voted.length / alive) * 100}%` }} /></div>
-          {g.voted.length === 0 && (
-            <button className="btn ghost" disabled={busy} onClick={() => act({ type: "cancelNomination" })}>Change nominee</button>
-          )}
         </div>
       );
     }
